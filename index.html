@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>코드 브레이커: 음운 변동의 비밀</title>
+    
+    <!-- Tailwind CSS (CDN) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts (Noto Sans KR for readability, Orbit for sci-fi feel) -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&family=Orbit&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Custom Config & Styles -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans KR"', 'sans-serif'],
+                        mono: ['"Orbit"', 'monospace'],
+                    },
+                    colors: {
+                        neon: {
+                            blue: '#00f3ff',
+                            purple: '#bc13fe',
+                            green: '#0aff00',
+                            red: '#ff003c',
+                            dark: '#050a14'
+                        }
+                    },
+                    animation: {
+                        'pulse-fast': 'pulse 1s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'shake': 'shake 0.5s cubic-bezier(.36,.07,.19,.97) both',
+                        'glitch': 'glitch 1s linear infinite',
+                    },
+                    keyframes: {
+                        shake: {
+                            '10%, 90%': { transform: 'translate3d(-1px, 0, 0)' },
+                            '20%, 80%': { transform: 'translate3d(2px, 0, 0)' },
+                            '30%, 50%, 70%': { transform: 'translate3d(-4px, 0, 0)' },
+                            '40%, 60%': { transform: 'translate3d(4px, 0, 0)' }
+                        },
+                        glitch: {
+                            '2%, 64%': { transform: 'translate(2px,0) skew(0deg)' },
+                            '4%, 60%': { transform: 'translate(-2px,0) skew(0deg)' },
+                            '62%': { transform: 'translate(0,0) skew(5deg)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #050a14;
+            color: #e2e8f0;
+            overflow-x: hidden;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569; 
+        }
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(0, 243, 255, 0.2);
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.1);
+        }
+    </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col items-center justify-center bg-[url('https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&w=2070&auto=format&fit=crop')] bg-cover bg-center bg-no-repeat bg-fixed relative">
+    
+    <!-- Dark Overlay -->
+    <div class="absolute inset-0 bg-slate-900/90 z-0"></div>
+
+    <!-- Content Container -->
+    <main id="app-container" class="relative z-10 w-full max-w-lg p-4 transition-all duration-300">
+        
+        <!-- Header -->
+        <header class="mb-6 text-center">
+            <h1 class="text-3xl md:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-neon-blue to-neon-purple font-mono tracking-wider drop-shadow-[0_0_10px_rgba(0,243,255,0.5)]">
+                CODE: BREAKER
+            </h1>
+            <p class="text-slate-400 text-sm mt-2 font-mono">음운 변동 복구 프로젝트</p>
+        </header>
+
+        <!-- Screen 1: Intro / Login -->
+        <section id="screen-intro" class="glass-panel rounded-2xl p-8 animate-fade-in">
+            <div class="text-center mb-8">
+                <div class="inline-block p-4 rounded-full bg-slate-800/50 border border-neon-blue/30 mb-4">
+                    <i data-lucide="cpu" class="w-12 h-12 text-neon-blue animate-pulse-fast"></i>
+                </div>
+                <h2 class="text-xl font-bold text-white mb-2">요원 인증</h2>
+                <p class="text-slate-300 text-sm leading-relaxed">
+                    시스템 내 음운 데이터가 바이러스에 의해 손상되었습니다.<br>
+                    올바른 발음 규칙을 적용하여 데이터를 복구하십시오.
+                </p>
+            </div>
+
+            <form id="login-form" class="space-y-4">
+                <div>
+                    <label for="username" class="block text-xs font-mono text-neon-blue mb-1">CODENAME</label>
+                    <input type="text" id="username" required placeholder="코드네임을 입력하세요" 
+                        class="w-full bg-slate-800/80 border border-slate-600 rounded-lg px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:border-neon-blue focus:ring-1 focus:ring-neon-blue transition-all">
+                </div>
+                <button type="submit" 
+                    class="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 text-white font-bold py-4 rounded-lg shadow-lg shadow-blue-500/30 transform transition hover:-translate-y-1 active:translate-y-0 flex items-center justify-center gap-2 group">
+                    <span>임무 시작</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+                </button>
+            </form>
+            
+            <div class="mt-8 pt-6 border-t border-slate-700/50">
+                <h3 class="text-xs font-mono text-slate-400 mb-3 flex items-center gap-2">
+                    <i data-lucide="trophy" class="w-3 h-3"></i> TOP AGENTS
+                </h3>
+                <ul id="mini-leaderboard" class="space-y-2 text-sm text-slate-300">
+                    <!-- Leaderboard items injected via JS -->
+                    <li class="text-xs text-slate-500 italic">기록을 불러오는 중...</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- Screen 2: Game -->
+        <section id="screen-game" class="hidden w-full">
+            <!-- HUD -->
+            <div class="flex justify-between items-center mb-4 glass-panel rounded-lg p-3 px-5">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="timer" class="w-4 h-4 text-neon-red"></i>
+                    <span id="timer-display" class="font-mono text-xl font-bold text-neon-red">00:00</span>
+                </div>
+                <div class="flex flex-col items-end">
+                    <span class="text-xs text-slate-400 font-mono">PROGRESS</span>
+                    <div class="w-24 h-1.5 bg-slate-700 rounded-full mt-1 overflow-hidden">
+                        <div id="progress-bar" class="h-full bg-neon-green transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Question Card -->
+            <div id="question-card" class="glass-panel rounded-2xl p-6 mb-4 relative overflow-hidden transition-all">
+                <div class="absolute top-0 left-0 w-1 h-full bg-neon-blue"></div>
+                
+                <div class="flex justify-between items-start mb-6">
+                    <span id="question-type" class="text-xs font-mono px-2 py-1 rounded bg-slate-700 text-neon-blue border border-neon-blue/30">
+                        TYPE: LOADING...
+                    </span>
+                    <span id="question-count" class="text-xs text-slate-400 font-mono">1 / 10</span>
+                </div>
+
+                <div class="text-center py-4">
+                    <p class="text-slate-400 text-sm mb-2">손상된 데이터:</p>
+                    <h2 id="target-word" class="text-5xl font-black text-white mb-2 tracking-tight drop-shadow-md">
+                        <!-- Word goes here -->
+                    </h2>
+                    <p class="text-sm text-slate-400 mt-4 bg-slate-800/50 inline-block px-3 py-1 rounded-full border border-slate-700">
+                        문맥: <span id="sentence-context" class="text-slate-200 italic">...</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Options -->
+            <div id="options-container" class="grid gap-3">
+                <!-- Buttons injected via JS -->
+            </div>
+        </section>
+
+        <!-- Screen 3: Result -->
+        <section id="screen-result" class="hidden glass-panel rounded-2xl p-8 text-center animate-fade-in">
+            <div class="mb-6 inline-flex items-center justify-center w-20 h-20 rounded-full bg-gradient-to-br from-neon-blue to-purple-600 p-1">
+                <div class="w-full h-full bg-slate-900 rounded-full flex items-center justify-center">
+                    <i data-lucide="award" class="w-10 h-10 text-white"></i>
+                </div>
+            </div>
+            
+            <h2 class="text-2xl font-bold text-white mb-1">임무 완료</h2>
+            <p id="result-message" class="text-neon-blue font-mono text-sm mb-6">데이터 복구율 100%</p>
+
+            <div class="grid grid-cols-2 gap-4 mb-8">
+                <div class="bg-slate-800/50 p-4 rounded-xl border border-slate-700">
+                    <p class="text-xs text-slate-400 font-mono mb-1">ACCURACY</p>
+                    <p id="final-score" class="text-2xl font-bold text-neon-green">0%</p>
+                </div>
+                <div class="bg-slate-800/50 p-4 rounded-xl border border-slate-700">
+                    <p class="text-xs text-slate-400 font-mono mb-1">TIME</p>
+                    <p id="final-time" class="text-2xl font-bold text-white">00:00</p>
+                </div>
+            </div>
+
+            <div class="bg-slate-800/80 rounded-lg p-4 mb-6 text-left max-h-40 overflow-y-auto">
+                <h3 class="text-xs text-slate-400 font-mono mb-2 border-b border-slate-700 pb-1">MISSION LOG</h3>
+                <ul id="analysis-list" class="space-y-2 text-sm">
+                    <!-- Logs injected via JS -->
+                </ul>
+            </div>
+
+            <button onclick="app.resetGame()" class="w-full bg-slate-700 hover:bg-slate-600 text-white font-bold py-3 rounded-lg transition-colors border border-slate-600">
+                다시 시작하기
+            </button>
+        </section>
+
+        <!-- Feedback Modal (Absolute Overlay) -->
+        <div id="feedback-modal" class="hidden absolute inset-0 z-50 flex items-center justify-center p-4">
+            <div class="absolute inset-0 bg-slate-950/80 backdrop-blur-sm"></div>
+            <div class="relative bg-slate-900 border border-slate-600 w-full max-w-sm rounded-2xl p-6 shadow-2xl transform transition-all scale-100" id="feedback-content">
+                
+                <div id="feedback-icon" class="w-16 h-16 mx-auto mb-4 rounded-full flex items-center justify-center text-3xl font-bold">
+                    <!-- Icon -->
+                </div>
+
+                <h3 id="feedback-title" class="text-xl font-bold text-center text-white mb-2"></h3>
+                
+                <div class="bg-slate-800 rounded-lg p-4 mb-4 text-left border border-slate-700">
+                    <p class="text-xs text-slate-400 font-mono mb-1">LINGUISTIC ANALYSIS:</p>
+                    <p id="feedback-desc" class="text-sm text-slate-200 leading-relaxed"></p>
+                </div>
+
+                <button id="next-btn" class="w-full bg-neon-blue hover:bg-cyan-400 text-slate-900 font-bold py-3 rounded-lg transition-colors">
+                    다음 데이터 복구
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="absolute bottom-4 text-xs text-slate-600 font-mono z-10">
+        SYSTEM VER 1.0.4 // BY SENIOR DEV
+    </footer>
+
+    <!-- Game Logic -->
+    <script>
+        // --- Game Data (Phonological Rules) ---
+        const gameData = [
+            {
+                id: 1,
+                word: "국물",
+                context: "어머니가 끓여주신 따뜻한 [국물]을 마셨다.",
+                correct: "궁물",
+                options: ["국물", "궁물", "군물", "굼물"],
+                type: "비음화 (교체)",
+                explanation: "받침 'ㄱ'이 뒤에 오는 비음 'ㅁ'의 영향을 받아 같은 비음인 [ㅇ]으로 바뀌는 현상입니다. [ㄱ→ㅇ]"
+            },
+            {
+                id: 2,
+                word: "신라",
+                context: "[신라]는 삼국을 통일한 국가이다.",
+                correct: "실라",
+                options: ["신나", "신라", "실라", "시나"],
+                type: "유음화 (교체)",
+                explanation: "'ㄴ'과 'ㄹ'이 만날 때, 'ㄴ'이 유음 'ㄹ'의 영향을 받아 [ㄹ]로 바뀌는 현상입니다. [ㄴ→ㄹ]"
+            },
+            {
+                id: 3,
+                word: "굳이",
+                context: "[굳이] 그렇게까지 해야 해?",
+                correct: "구지",
+                options: ["구디", "굳이", "구지", "굳지"],
+                type: "구개음화 (교체)",
+                explanation: "받침 'ㄷ'이 모음 'ㅣ'를 만나 [ㅈ]으로 바뀌는 현상입니다. [ㄷ→ㅈ]"
+            },
+            {
+                id: 4,
+                word: "입학",
+                context: "올해 초등학교에 [입학]했다.",
+                correct: "이팍",
+                options: ["입학", "이박", "이팍", "임학"],
+                type: "거센소리되기 (축약)",
+                explanation: "예사소리 'ㅂ'과 'ㅎ'이 합쳐져 거센소리 [ㅍ]이 되는 현상입니다. [ㅂ+ㅎ→ㅍ]"
+            },
+            {
+                id: 5,
+                word: "좋아",
+                context: "나는 네가 정말 [좋아].",
+                correct: "조아",
+                options: ["조하", "좋아", "조아", "졿아"],
+                type: "ㅎ 탈락 (탈락)",
+                explanation: "받침 'ㅎ'이 모음으로 시작하는 어미나 접미사와 결합할 때 발음되지 않는 현상입니다."
+            },
+            {
+                id: 6,
+                word: "맨입",
+                context: "[맨입]으로 부탁하기 미안하다.",
+                correct: "맨닙",
+                options: ["매닙", "맨입", "맨닙", "맹입"],
+                type: "ㄴ 첨가 (첨가)",
+                explanation: "합성어나 파생어에서 앞말이 자음으로 끝나고 뒷말이 '이,야,여,요,유'로 시작할 때 'ㄴ'이 첨가되어 발음됩니다."
+            },
+            {
+                id: 7,
+                word: "값",
+                context: "이 물건의 [값]은 얼마인가요?",
+                correct: "갑",
+                options: ["값", "갑", "감", "가"],
+                type: "자음군 단순화 (탈락)",
+                explanation: "겹받침 'ㅄ'에서 'ㅅ'이 탈락하고 'ㅂ'만 발음되는 현상입니다."
+            },
+            {
+                id: 8,
+                word: "부엌",
+                context: "어머니가 [부엌]에서 요리를 하신다.",
+                correct: "부억",
+                options: ["부엌", "부억", "부엉", "붴"],
+                type: "음절의 끝소리 규칙 (교체)",
+                explanation: "받침 'ㅋ'은 대표음 [ㄱ]으로 발음됩니다."
+            },
+            {
+                id: 9,
+                word: "놓고",
+                context: "가방을 식탁 위에 [놓고] 왔다.",
+                correct: "노코",
+                options: ["놓고", "노꼬", "노코", "놋고"],
+                type: "거센소리되기 (축약)",
+                explanation: "받침 'ㅎ'과 뒤 첫소리 'ㄱ'이 합쳐져 [ㅋ]으로 발음됩니다. [ㅎ+ㄱ→ㅋ]"
+            },
+            {
+                id: 10,
+                word: "같이",
+                context: "우리 학교 [같이] 가자.",
+                correct: "가치",
+                options: ["가티", "같이", "가치", "갇치"],
+                type: "구개음화 (교체)",
+                explanation: "받침 'ㅌ'이 모음 'ㅣ'를 만나 [ㅊ]으로 바뀌는 현상입니다. [ㅌ→ㅊ]"
+            }
+        ];
+
+        // --- Application Logic ---
+        const app = {
+            state: {
+                username: '',
+                currentQuestionIndex: 0,
+                score: 0,
+                startTime: null,
+                endTime: null,
+                mistakeLog: [], // To store details of mistakes
+                timerInterval: null
+            },
+            
+            elements: {
+                screens: {
+                    intro: document.getElementById('screen-intro'),
+                    game: document.getElementById('screen-game'),
+                    result: document.getElementById('screen-result')
+                },
+                forms: {
+                    login: document.getElementById('login-form'),
+                    username: document.getElementById('username')
+                },
+                game: {
+                    timer: document.getElementById('timer-display'),
+                    progressBar: document.getElementById('progress-bar'),
+                    type: document.getElementById('question-type'),
+                    count: document.getElementById('question-count'),
+                    word: document.getElementById('target-word'),
+                    context: document.getElementById('sentence-context'),
+                    options: document.getElementById('options-container')
+                },
+                modal: {
+                    self: document.getElementById('feedback-modal'),
+                    icon: document.getElementById('feedback-icon'),
+                    title: document.getElementById('feedback-title'),
+                    desc: document.getElementById('feedback-desc'),
+                    nextBtn: document.getElementById('next-btn')
+                },
+                result: {
+                    message: document.getElementById('result-message'),
+                    score: document.getElementById('final-score'),
+                    time: document.getElementById('final-time'),
+                    log: document.getElementById('analysis-list'),
+                    leaderboard: document.getElementById('mini-leaderboard')
+                }
+            },
+
+            init() {
+                // Load Icons
+                lucide.createIcons();
+                
+                // Event Listeners
+                this.elements.forms.login.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.startGame(this.elements.forms.username.value);
+                });
+                
+                this.elements.modal.nextBtn.addEventListener('click', () => {
+                    this.closeModal();
+                    this.nextQuestion();
+                });
+
+                this.renderLeaderboard();
+            },
+
+            startGame(name) {
+                if (!name.trim()) return;
+                
+                this.state.username = name;
+                this.state.currentQuestionIndex = 0;
+                this.state.score = 0;
+                this.state.mistakeLog = [];
+                this.state.startTime = new Date();
+                
+                this.switchScreen('game');
+                this.startTimer();
+                this.renderQuestion();
+            },
+
+            switchScreen(screenName) {
+                Object.values(this.elements.screens).forEach(el => el.classList.add('hidden'));
+                this.elements.screens[screenName].classList.remove('hidden');
+                
+                // Add fade-in animation reset
+                this.elements.screens[screenName].classList.remove('animate-fade-in');
+                void this.elements.screens[screenName].offsetWidth; // trigger reflow
+                this.elements.screens[screenName].classList.add('animate-fade-in');
+            },
+
+            startTimer() {
+                clearInterval(this.state.timerInterval);
+                this.state.timerInterval = setInterval(() => {
+                    const now = new Date();
+                    const diff = Math.floor((now - this.state.startTime) / 1000);
+                    const minutes = String(Math.floor(diff / 60)).padStart(2, '0');
+                    const seconds = String(diff % 60).padStart(2, '0');
+                    this.elements.game.timer.textContent = `${minutes}:${seconds}`;
+                }, 1000);
+            },
+
+            renderQuestion() {
+                const question = gameData[this.state.currentQuestionIndex];
+                
+                // Update HUD
+                this.elements.game.type.textContent = `CODE TYPE: ${question.type}`;
+                this.elements.game.count.textContent = `${this.state.currentQuestionIndex + 1} / ${gameData.length}`;
+                this.elements.game.word.textContent = question.word;
+                this.elements.game.context.textContent = question.context;
+                
+                // Update Progress
+                const progress = ((this.state.currentQuestionIndex) / gameData.length) * 100;
+                this.elements.game.progressBar.style.width = `${progress}%`;
+
+                // Render Options
+                this.elements.game.options.innerHTML = '';
+                const shuffledOptions = [...question.options].sort(() => Math.random() - 0.5);
+                
+                shuffledOptions.forEach(opt => {
+                    const btn = document.createElement('button');
+                    btn.className = `w-full bg-slate-800/80 hover:bg-slate-700 border border-slate-600 text-white font-bold py-4 px-6 rounded-xl transition-all transform active:scale-95 flex justify-between items-center group`;
+                    btn.innerHTML = `
+                        <span class="text-lg">[ ${opt} ]</span>
+                        <i data-lucide="check-circle" class="w-5 h-5 text-slate-600 opacity-0 group-hover:opacity-100 transition-opacity"></i>
+                    `;
+                    btn.onclick = () => this.handleAnswer(opt, question);
+                    this.elements.game.options.appendChild(btn);
+                });
+                lucide.createIcons();
+            },
+
+            handleAnswer(selected, question) {
+                const isCorrect = selected === question.correct;
+                
+                if (isCorrect) {
+                    this.state.score++;
+                    this.showFeedback(true, question);
+                } else {
+                    this.state.mistakeLog.push({
+                        word: question.word,
+                        yourAns: selected,
+                        correctAns: question.correct,
+                        type: question.type
+                    });
+                    this.showFeedback(false, question);
+                }
+            },
+
+            showFeedback(isCorrect, question) {
+                const { modal } = this.elements;
+                modal.self.classList.remove('hidden');
+                
+                if (isCorrect) {
+                    modal.icon.innerHTML = '<i data-lucide="check" class="w-8 h-8"></i>';
+                    modal.icon.className = 'w-16 h-16 mx-auto mb-4 rounded-full flex items-center justify-center text-3xl font-bold bg-green-500/20 text-neon-green border border-green-500/50';
+                    modal.title.textContent = "복구 성공 (RECOVERED)";
+                    modal.title.className = "text-xl font-bold text-center text-neon-green mb-2";
+                    modal.desc.innerHTML = `정확한 분석입니다!<br><br><span class="text-neon-blue font-bold">${question.type}</span>: ${question.explanation}`;
+                } else {
+                    modal.icon.innerHTML = '<i data-lucide="x" class="w-8 h-8"></i>';
+                    modal.icon.className = 'w-16 h-16 mx-auto mb-4 rounded-full flex items-center justify-center text-3xl font-bold bg-red-500/20 text-neon-red border border-red-500/50';
+                    modal.title.textContent = "복구 실패 (CORRUPTED)";
+                    modal.title.className = "text-xl font-bold text-center text-neon-red mb-2 animate-shake";
+                    modal.desc.innerHTML = `오류 발생. 정답은 <span class="text-white font-bold">[${question.correct}]</span>입니다.<br><br>분석: ${question.explanation}`;
+                }
+                lucide.createIcons();
+            },
+
+            closeModal() {
+                this.elements.modal.self.classList.add('hidden');
+            },
+
+            nextQuestion() {
+                this.state.currentQuestionIndex++;
+                if (this.state.currentQuestionIndex < gameData.length) {
+                    this.renderQuestion();
+                } else {
+                    this.endGame();
+                }
+            },
+
+            endGame() {
+                clearInterval(this.state.timerInterval);
+                this.state.endTime = new Date();
+                
+                // Calculate Stats
+                const duration = Math.floor((this.state.endTime - this.state.startTime) / 1000);
+                const minutes = String(Math.floor(duration / 60)).padStart(2, '0');
+                const seconds = String(duration % 60).padStart(2, '0');
+                const timeStr = `${minutes}:${seconds}`;
+                const accuracy = Math.round((this.state.score / gameData.length) * 100);
+
+                // Update UI
+                this.elements.result.score.textContent = `${accuracy}%`;
+                this.elements.result.time.textContent = timeStr;
+                
+                // Log mistakes
+                const logContainer = this.elements.result.log;
+                logContainer.innerHTML = '';
+                if (this.state.mistakeLog.length === 0) {
+                    logContainer.innerHTML = '<li class="text-neon-green text-center py-2">완벽합니다! 모든 데이터를 성공적으로 복구했습니다.</li>';
+                    this.elements.result.message.textContent = "최고 수준의 언어 요원입니다.";
+                } else {
+                    this.elements.result.message.textContent = `${this.state.mistakeLog.length}개의 데이터 손상이 감지되었습니다.`;
+                    this.state.mistakeLog.forEach(log => {
+                        const li = document.createElement('li');
+                        li.className = "border-b border-slate-700/50 pb-2 last:border-0";
+                        li.innerHTML = `
+                            <div class="flex justify-between text-xs mb-1">
+                                <span class="text-slate-300 font-bold">${log.word}</span>
+                                <span class="text-slate-500">${log.type}</span>
+                            </div>
+                            <div class="flex items-center gap-2 text-xs">
+                                <span class="text-neon-red line-through">[${log.yourAns}]</span>
+                                <i data-lucide="arrow-right" class="w-3 h-3 text-slate-500"></i>
+                                <span class="text-neon-green">[${log.correctAns}]</span>
+                            </div>
+                        `;
+                        logContainer.appendChild(li);
+                    });
+                }
+                
+                // Save Score
+                this.saveScore(this.state.username, accuracy, duration);
+                
+                this.switchScreen('result');
+                lucide.createIcons();
+            },
+
+            saveScore(name, accuracy, duration) {
+                const history = JSON.parse(localStorage.getItem('codeBreakerScores')) || [];
+                const newRecord = {
+                    name,
+                    accuracy,
+                    duration,
+                    date: new Date().toLocaleDateString()
+                };
+                history.push(newRecord);
+                
+                // Sort: High accuracy first, then Low duration
+                history.sort((a, b) => {
+                    if (b.accuracy !== a.accuracy) return b.accuracy - a.accuracy;
+                    return a.duration - b.duration;
+                });
+                
+                // Keep top 10
+                const top10 = history.slice(0, 10);
+                localStorage.setItem('codeBreakerScores', JSON.stringify(top10));
+            },
+
+            renderLeaderboard() {
+                const history = JSON.parse(localStorage.getItem('codeBreakerScores')) || [];
+                const list = this.elements.result.leaderboard;
+                list.innerHTML = '';
+
+                if (history.length === 0) {
+                    list.innerHTML = '<li class="text-xs text-slate-500 text-center">아직 기록된 요원이 없습니다.</li>';
+                    return;
+                }
+
+                history.slice(0, 5).forEach((record, index) => {
+                    const li = document.createElement('li');
+                    li.className = "flex justify-between items-center bg-slate-800/50 p-2 rounded border border-slate-700/50";
+                    
+                    let rankColor = "text-slate-400";
+                    if(index === 0) rankColor = "text-yellow-400";
+                    if(index === 1) rankColor = "text-slate-300";
+                    if(index === 2) rankColor = "text-amber-600";
+
+                    const min = String(Math.floor(record.duration / 60)).padStart(2,'0');
+                    const sec = String(record.duration % 60).padStart(2,'0');
+
+                    li.innerHTML = `
+                        <div class="flex items-center gap-3">
+                            <span class="font-mono font-bold ${rankColor}">#${index + 1}</span>
+                            <span class="text-slate-200 font-bold">${record.name}</span>
+                        </div>
+                        <div class="text-right">
+                            <span class="block text-neon-green text-xs font-bold">${record.accuracy}%</span>
+                            <span class="block text-slate-500 text-[10px] font-mono">${min}:${sec}</span>
+                        </div>
+                    `;
+                    list.appendChild(li);
+                });
+            },
+
+            resetGame() {
+                this.renderLeaderboard();
+                this.switchScreen('intro');
+                this.elements.forms.login.reset();
+            }
+        };
+
+        // Start App
+        window.onload = () => app.init();
+
+    </script>
+</body>
+</html>
